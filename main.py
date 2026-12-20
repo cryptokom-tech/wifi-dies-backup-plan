@@ -22,9 +22,11 @@ def main() -> int:
     if text.count("\n") or text.count(".") != 1 or not text.endswith("."):
         print("entry must be exactly one sentence", file=sys.stderr)
         return 1
-    for banned in ("http://", "https://", "www."):
+    # Brief bans links, account names and personal details: reject URL
+    # fragments and @-mentions outright so a bad line fails loudly.
+    for banned in ("http://", "https://", "www.", "@"):
         if banned in text:
-            print(f"entry must not contain links ({banned})", file=sys.stderr)
+            print(f"entry must not contain links or mentions ({banned})", file=sys.stderr)
             return 1
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
